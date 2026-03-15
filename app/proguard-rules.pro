@@ -38,5 +38,11 @@
 -dontwarn io.github.libxposed.api.XposedModule
 -dontwarn io.github.libxposed.api.XposedModuleInterface$ModuleLoadedParam
 -dontwarn io.github.libxposed.api.XposedModuleInterface$PackageLoadedParam
--dontwarn io.github.libxposed.api.XposedModuleInterface$SystemServerLoadedParam
--dontwarn io.github.libxposed.api.utils.DexParser
+-dontwarn io.github.libxposed.api.XposedModuleInterface$SystemServerStartingParam
+-dontwarn io.github.libxposed.api.XposedInterface$Chain
+-dontwarn io.github.libxposed.api.XposedInterface$CtorInvoker
+-dontwarn io.github.libxposed.api.XposedInterface$HookBuilder
+-dontwarn io.github.libxposed.api.XposedInterface$HookHandle
+-dontwarn io.github.libxposed.api.XposedInterface$Invoker$Type$Origin
+-dontwarn io.github.libxposed.api.XposedInterface$Invoker$Type
+-dontwarn io.github.libxposed.api.XposedInterface$Invoker

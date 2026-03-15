@@ -10,14 +10,15 @@
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$" />
-            <option value="$PROJECT_DIR$/XposedApi" />
-            <option value="$PROJECT_DIR$/XposedApi/modern" />
-            <option value="$PROJECT_DIR$/XposedApi/modern/api" />
-            <option value="$PROJECT_DIR$/XposedApi/modern/service" />
-            <option value="$PROJECT_DIR$/XposedCompat" />
-            <option value="$PROJECT_DIR$/XposedLoader" />
             <option value="$PROJECT_DIR$/app" />
-            <option value="$PROJECT_DIR$/hiddenapi-stub" />
+            <option value="$PROJECT_DIR$/loader" />
+            <option value="$PROJECT_DIR$/loader/XposedApi" />
+            <option value="$PROJECT_DIR$/loader/XposedApi/modern" />
+            <option value="$PROJECT_DIR$/loader/XposedApi/modern/api" />
+            <option value="$PROJECT_DIR$/loader/XposedApi/modern/service" />
+            <option value="$PROJECT_DIR$/loader/XposedCompat" />
+            <option value="$PROJECT_DIR$/loader/XposedLoader" />
+            <option value="$PROJECT_DIR$/loader/hiddenapi-stub" />
           </set>
         </option>
       </GradleProjectSettings>

@@ -11,16 +11,21 @@ import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
 import io.github.libxposed.api.XposedModuleInterface.ModuleLoadedParam
 
-class ModernApiLoader(base: XposedInterface, param: ModuleLoadedParam): XposedModule(base, param), ApiLoader {
+class ModernApiLoader : XposedModule(), ApiLoader {
 
-    private var sParam: XposedModuleInterface.SystemServerLoadedParam? = null
+    override fun onModuleLoaded(param: ModuleLoadedParam) {
+        // Module loaded
+    }
+
+    private var sParam: XposedModuleInterface.SystemServerStartingParam? = null
     private var lParam: XposedModuleInterface.PackageLoadedParam? = null
 
-    override fun onSystemServerLoaded(param: XposedModuleInterface.SystemServerLoadedParam) {
+    override fun onSystemServerStarting(param: XposedModuleInterface.SystemServerStartingParam) {
         sParam = param
         Loader.loadSystemEntry(this)
     }
 
+    @android.annotation.SuppressLint("NewApi")
     override fun onPackageLoaded(param: XposedModuleInterface.PackageLoadedParam) {
         lParam = param
         Loader.loadPackageEntry(this)
@@ -29,20 +34,21 @@ class ModernApiLoader(base: XposedInterface, param: ModuleLoadedParam): XposedMo
     override fun getBridge(): BridgeApi = ModernApiBridge(this)
 
     override fun createModulePackageParam(): ModulePackageParam {
-        return ModulePackageParam(applicationInfo.sourceDir)
+        return ModulePackageParam(moduleApplicationInfo.sourceDir)
     }
 
+    @android.annotation.SuppressLint("NewApi")
     override fun createLoadedPackageParam(): LoadedPackageParam {
         return LoadedPackageParam(
             lParam!!.packageName,
             lParam!!.applicationInfo.processName,
-            lParam!!.classLoader,
+            lParam!!.defaultClassLoader,
             lParam!!.isFirstPackage,
             lParam!!.applicationInfo
         )
     }
 
     override fun createSystemServerLoadedParam(): SystemServerLoadedParam {
-        return SystemServerLoadedParam(ClassLoader.getSystemClassLoader())
+        return SystemServerLoadedParam(sParam?.classLoader ?: ClassLoader.getSystemClassLoader())
     }
 }

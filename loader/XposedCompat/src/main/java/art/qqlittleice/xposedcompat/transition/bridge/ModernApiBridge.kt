@@ -110,10 +110,12 @@ class ModernApiBridge(private val lsposedBridge: XposedInterface): BridgeApi {
         var skip = false
 
         val beforeCallback = object : BridgeApi.BeforeMethodInvokedCallback<T> {
+            private var currentArgs = chain.args.toTypedArray()
+            
             @Suppress("UNCHECKED_CAST")
             override fun getExecutable(): T = chain.executable as T
             override fun getThisObject(): Any? = chain.thisObject
-            override fun getArgs(): Array<Any?> = chain.args.toTypedArray()
+            override fun getArgs(): Array<Any?> = currentArgs
             override fun getResult(): Any? = null
             override fun getThrowable(): Throwable? = null
             override fun returnAndSkip(res: Any?) {
@@ -129,21 +131,32 @@ class ModernApiBridge(private val lsposedBridge: XposedInterface): BridgeApi {
         hooker.beforeMethodInvoked(beforeCallback)
 
         if (skip) {
-            if (throwable != null) throw throwable!!
-            return result
-        }
+            // Even if we skip, we should still call afterMethodInvoked
+            // unless we threw an exception, in which case we might want to let the user handle it in afterCallback too?
+            // Standard Xposed behavior: if beforeHookedMethod sets a result/throwable, the original method is skipped,
+            // but afterHookedMethod is still called.
+        } else {
+            try {
+                // Check if arguments were modified in the callback
+                val modifiedArgs = beforeCallback.getArgs()
+                val originalArgs = chain.args.toTypedArray()
+                val argsChanged = !modifiedArgs.contentEquals(originalArgs)
 
-        try {
-            result = chain.proceed()
-        } catch (t: Throwable) {
-            throwable = t
+                result = if (argsChanged) {
+                    chain.proceed(modifiedArgs)
+                } else {
+                    chain.proceed()
+                }
+            } catch (t: Throwable) {
+                throwable = t
+            }
         }
 
         val afterCallback = object : BridgeApi.AfterMethodInvokedCallback<T> {
             @Suppress("UNCHECKED_CAST")
             override fun getExecutable(): T = chain.executable as T
             override fun getThisObject(): Any? = chain.thisObject
-            override fun getArgs(): Array<Any?> = chain.args.toTypedArray()
+            override fun getArgs(): Array<Any?> = beforeCallback.getArgs()
             override fun getResult(): Any? = result
             override fun getThrowable(): Throwable? = throwable
             override fun setResult(res: Any?) {
@@ -167,7 +180,7 @@ class ModernApiBridge(private val lsposedBridge: XposedInterface): BridgeApi {
     }
 
     override fun <T : Any> invokeOriginal(constructor: Constructor<T>, thisObject: T, vararg args: Any?) {
-        lsposedBridge.getInvoker(constructor).setType(XposedInterface.Invoker.Type.ORIGIN).invoke(thisObject, *args)
+        lsposedBridge.getInvoker(constructor).setType(XposedInterface.Invoker.Type.ORIGIN).newInstance(*args)
     }
 
     fun invokeSpecial(
@@ -183,7 +196,7 @@ class ModernApiBridge(private val lsposedBridge: XposedInterface): BridgeApi {
         thisObject: T,
         vararg args: Any?
     ) {
-        lsposedBridge.getInvoker(constructor).setType(XposedInterface.Invoker.Type.ORIGIN).invokeSpecial(thisObject, *args)
+        lsposedBridge.getInvoker(constructor).setType(XposedInterface.Invoker.Type.ORIGIN).newInstanceSpecial(constructor.declaringClass, *args)
     }
 
     fun <T> hookClassInitializer(origin: Class<T>, hooker: BridgeApi.Hooker<Constructor<T>>): BridgeApi.Unhooker<Constructor<T>> {
